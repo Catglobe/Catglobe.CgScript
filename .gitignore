@@ -401,5 +401,6 @@ FodyWeavers.xsd
 # JetBrains Rider
 *.sln.iml
 /Catglobe.CgScript.EditorSupport.CodeMirror.AspNet/wwwroot/cgscript-cm6.js
+/Catglobe.CgScript.EditorSupport.Monaco.AspNet/wwwroot
 /Catglobe.CgScript.EditorSupport.CodeMirror.AspNet/dist
 /.omo

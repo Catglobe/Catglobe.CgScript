@@ -43,6 +43,7 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             Catglobe.CgScript.EditorSupport.CodeMirror.AspNet/package-lock.json
+            Catglobe.CgScript.EditorSupport.Monaco.AspNet/package-lock.json
           node-version: 'lts/*'
       - name: Install dependencies
         run: npm clean-install

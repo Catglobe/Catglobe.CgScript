@@ -681,6 +681,85 @@ builder.Services.AddOpenTelemetry().WithTracing(tracerProviderBuilder =>
 ```
 You can now view CgScript-related activities in your OpenTelemetry-compatible backend (such as Jaeger, Zipkin, or Azure Monitor).
 
+# Monaco editor for ASP.NET apps
+
+The `Catglobe.CgScript.EditorSupport.Monaco.AspNet` NuGet package ships a self-contained Monaco editor bundle with LSP support for both **CgScript** (`.cgs`) and **QSL** (`.qsl`) files. It also includes Monaco's built-in JavaScript, CSS, and HTML language services, English/Danish/Vietnamese interface translations, and third-party notices.
+
+## Setup
+
+1. Add the NuGet package to your ASP.NET project:
+   ```xml
+   <PackageReference Include="Catglobe.CgScript.EditorSupport.Monaco.AspNet" Version="*" />
+   ```
+
+2. Register static web assets in `Program.cs` (standard for all RCL packages):
+   ```csharp
+   app.MapStaticAssets();
+   ```
+
+3. Include the stylesheet, add a container with an explicit height, and load the editor module through the loader:
+   ```html
+   <link rel="stylesheet" href="@CgScriptMonacoAssets.StylesheetPath">
+   <div id="cgscript-editor" style="height: 360px"></div>
+
+   <script type="module">
+     import { loadMonaco } from '@CgScriptMonacoAssets.LoaderPath';
+     const { create } = await loadMonaco();
+
+     const editor = create('#cgscript-editor', {
+       language: 'cgscript',
+       value: 'return 6 * 7;',
+       lspUrl: '/lsp/cgscript',
+       editorOptions: { ariaLabel: 'CgScript editor' }
+     });
+   </script>
+   ```
+
+   `loadMonaco(locale)` imports the editor bundle with the requested interface locale. It defaults to `document.documentElement.lang`. The bundle contains English, Danish (`da`), and Vietnamese (`vi`) messages; missing messages and other locales fall back to English. The interface locale does not change syntax highlighting or language server diagnostics.
+
+## CgScript and QSL editors
+
+Pass `language: 'cgscript'` with an LSP URL such as `/lsp/cgscript`, or `language: 'qsl'` with `/lsp/qsl`. The editor opens a WebSocket connection to the URL, converting `http:` to `ws:` and `https:` to `wss:`, and reconnects automatically if the connection drops. Local editing and syntax highlighting remain available when `lspUrl` is omitted or the connection is unavailable.
+
+The language server provides completions, hover documentation, signature help, diagnostics, semantic highlighting, navigation, rename, formatting, document symbols, folding ranges, selection ranges, and code actions where supported.
+
+`create(element, options)` accepts a selector or DOM element and returns a handle with:
+
+| Member | Purpose |
+| --- | --- |
+| `editor`, `model` | The underlying Monaco editor and model. |
+| `getValue()`, `setValue(text)` | Read or replace the editor content. |
+| `setTheme(theme)` | Switch between Monaco themes such as `vs`, `vs-dark`, `hc-black`, and `hc-light`. `vs` and `vs-dark` apply the CgScript token colours. |
+| `format()` | Run the document formatting action. |
+| `setJavascriptDeclarations(text)` | Replace the JavaScript editor's ambient declarations (JavaScript editors only). |
+| `updateQuestions(variables)` | Push `{ label, typeName }[]` question variables to the CgScript language server. |
+| `ready` | Promise for the initial LSP connection attempt. |
+| `dispose()` | Dispose the editor, model, and language server connection. |
+
+Options include `value`, `language`, `uri`, `lspUrl`, `editorOptions`, `javascriptDeclarations`, `onChange(text)`, `onStatus(status)`, `onDiagnostics(diagnostics)`, and `onError(error)`. Pass ambient declarations for the JavaScript editor through `javascriptDeclarations` and update them later with `setJavascriptDeclarations`. The status callback receives `offline` when no `lspUrl` is set, `connecting`, `ready`, or `disconnected` while reconnecting.
+
+The CgScript language server accepts dynamic question variables through the LSP `workspace/didChangeConfiguration` notification. Use `updateQuestions([{ label, typeName }])` to send them; the editor re-sends the variables after reconnecting. Pass any additional query parameters your endpoint needs on `lspUrl`.
+
+## JavaScript, CSS, and HTML editors
+
+Pass `language: 'javascript'`, `language: 'css'`, or `language: 'html'` and omit `lspUrl`. Monaco loads the corresponding language worker from the same static asset directory as the editor module.
+
+## Build
+
+The generated bundle files under `wwwroot/` are produced from source during `dotnet build`/`dotnet pack` and are not committed. To rebuild them manually with Node.js 20 or later:
+
+```powershell
+cd Catglobe.CgScript.EditorSupport.Monaco.AspNet
+npm ci
+npm run build
+```
+
+The build generates `monaco-loader.js`, `monaco-editor.js`, `monaco-editor.css`, the editor and language workers, and `ThirdPartyNotices.txt` in `wwwroot/`. All files must be served from the same directory so the loader and workers can resolve their relative URLs. `CgScriptMonacoAssets` exposes `BasePath`, `LoaderPath`, `StylesheetPath`, and `EditorPath` under `/_content/Catglobe.CgScript.EditorSupport.Monaco.AspNet/`.
+
+## LSP server
+
+The editors connect to the `Catglobe.CgScript.EditorSupport.Lsp.Server` process over WebSocket. Run it as a sidecar or proxy the WebSocket endpoint from your ASP.NET app to the running process. Pass `--language cgscript` or `--language qsl` to select which language the server instance handles.
+
 # CodeMirror editor for ASP.NET apps
 
 The `Catglobe.CgScript.EditorSupport.CodeMirror.AspNet` NuGet package ships a self-contained browser JavaScript bundle that provides CodeMirror 6 editors with full LSP support for both **CgScript** (`.cgs`) and **QSL** (`.qsl`) files.

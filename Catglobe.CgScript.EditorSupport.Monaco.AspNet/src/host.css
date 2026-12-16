@@ -1,0 +1,28 @@
+.cgscript-monaco-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1050;
+  padding: 0;
+}
+
+.cgscript-monaco-fullscreen:has(.monaco-editor) {
+  background: var(--neutral-layer-1, Canvas);
+}
+.cgscript-monaco-standalone {
+  height: 300px;
+  border: 1px solid #ddd;
+}
+
+.cgscript-monaco-fullscreen > .cgscript-monaco-standalone {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  border: 0;
+}
+
+/* Keep peek widget text readable when the host page styles .body. */
+.monaco-editor .marker-widget {
+  color: var(--vscode-editor-foreground);
+}
