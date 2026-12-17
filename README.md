@@ -716,9 +716,12 @@ The `Catglobe.CgScript.EditorSupport.Monaco.AspNet` NuGet package ships a self-c
 
    The bundled stylesheet contains Monaco's editor styles; add any host-specific container or fullscreen styles in your application.
 
-   The interface locale defaults to `document.documentElement.lang`. To override it, import the editor module with a `locale` query parameter, for example in Razor:
-   ```js
-   const { create } = await import('@(CgScriptMonacoAssets.BasePath)monaco-editor.js?locale=da');
+   The interface locale is read from Monaco's `globalThis._VSCODE_NLS_LANGUAGE` global and falls back to `document.documentElement.lang`. To override the page language, set the global before the editor module loads, for example:
+   ```html
+   <script type="module">
+     globalThis._VSCODE_NLS_LANGUAGE = 'da';
+     const { create } = await import('@CgScriptMonacoAssets.EditorPath');
+   </script>
    ```
    The bundle contains English, Danish (`da`), and Vietnamese (`vi`) messages; missing messages and other locales fall back to English. The interface locale does not change syntax highlighting or language server diagnostics.
 

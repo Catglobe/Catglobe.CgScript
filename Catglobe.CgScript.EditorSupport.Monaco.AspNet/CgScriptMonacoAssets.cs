@@ -22,9 +22,9 @@ public static class CgScriptMonacoAssets
 
     /// <summary>
     /// Path of the ES module that exports <c>create(element, options)</c>. The interface
-    /// locale defaults to the page language (<c>document.documentElement.lang</c>). To
-    /// override it, append a <c>locale</c> query parameter when importing the module,
-    /// for example <c>?locale=da</c>.
+    /// locale is read from Monaco's <c>globalThis._VSCODE_NLS_LANGUAGE</c> global and
+    /// falls back to the page language (<c>document.documentElement.lang</c>). Set the
+    /// global before importing this module to override the page language.
     /// </summary>
     public const string EditorPath = BasePath + "monaco-editor.js";
 }
