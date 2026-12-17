@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <PackageId>Catglobe.CgScript.EditorSupport.Monaco.AspNet</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Dennis Haney</Authors>
+    <Company>Voxmeter A/S</Company>
+    <description>Monaco editor browser bundle with CgScript (.cgs) and QSL (.qsl) LSP support, distributed as an ASP.NET Core static web asset. Files are served at /_content/Catglobe.CgScript.EditorSupport.Monaco.AspNet/</description>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/catglobe/Catglobe.CgScript</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="../README.md">
+      <Pack>true</Pack>
+      <PackagePath></PackagePath>
+    </Content>
+    <!-- Prevent build sources and npm config files from leaking into the NuGet package -->
+    <Content Update="$(MSBuildThisFileDirectory)package.json" Pack="false" />
+    <Content Update="$(MSBuildThisFileDirectory)package-lock.json" Pack="false" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <VsNodeDir Condition="'$(MSBuildExtensionsPath)' != '' and Exists('$(MSBuildExtensionsPath)\Microsoft\VisualStudio\NodeJs\')">$(MSBuildExtensionsPath)\Microsoft\VisualStudio\NodeJs\</VsNodeDir>
+  </PropertyGroup>
+
+  <Target Name="NpmInstall" Inputs="$(MSBuildThisFileDirectory)package-lock.json" Outputs="$(MSBuildThisFileDirectory)node_modules/.package-lock.json">
+    <Message Importance="High" Text="Executing ci" />
+    <Exec Command="npm ci" WorkingDirectory="$(MSBuildThisFileDirectory)" EnvironmentVariables="PATH=$(PATH.Replace(';','%3B'))%3B$(VsNodeDir.Replace(';','%3B'))" />
+  </Target>
+
+  <!--
+    Use src/ (JavaScript source files) and build.mjs as incremental-build inputs rather
+    than the generated wwwroot/ outputs, which do not exist on a clean checkout.
+  -->
+  <ItemGroup>
+    <_NpmSources Include="$(MSBuildThisFileDirectory)src\**\*;$(MSBuildThisFileDirectory)build.mjs;$(MSBuildThisFileDirectory)package.json;$(MSBuildThisFileDirectory)package-lock.json" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <_NpmBundleOutputs>$(MSBuildThisFileDirectory)wwwroot/monaco-editor.js;$(MSBuildThisFileDirectory)wwwroot/monaco-editor.css;$(MSBuildThisFileDirectory)wwwroot/monaco-worker.js;$(MSBuildThisFileDirectory)wwwroot/typescript-worker.js;$(MSBuildThisFileDirectory)wwwroot/css-worker.js;$(MSBuildThisFileDirectory)wwwroot/html-worker.js;$(MSBuildThisFileDirectory)wwwroot/ThirdPartyNotices.txt</_NpmBundleOutputs>
+  </PropertyGroup>
+
+  <Target Name="BuildNpmBundle" Inputs="@(_NpmSources)" Outputs="$(_NpmBundleOutputs)" DependsOnTargets="NpmInstall">
+    <Exec Command="node build.mjs" WorkingDirectory="$(MSBuildThisFileDirectory)" EnvironmentVariables="PATH=$(PATH.Replace(';','%3B'))%3B$(VsNodeDir.Replace(';','%3B'))" />
+  </Target>
+
+  <!--
+    Register the generated JS, CSS, workers, and third-party notices as Content items so
+    ResolveProjectStaticWebAssets discovers them and emits StaticWebAsset items (and
+    static-web-assets manifest entries). The Include paths must be relative so they match
+    the wwwroot/** relative path pattern.
+  -->
+  <Target Name="RegisterNpmBundleContent" DependsOnTargets="BuildNpmBundle" BeforeTargets="ResolveProjectStaticWebAssets">
+    <ItemGroup>
+      <Content Include="wwwroot/**" />
+    </ItemGroup>
+  </Target>
+
+</Project>
