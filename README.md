@@ -697,14 +697,13 @@ The `Catglobe.CgScript.EditorSupport.Monaco.AspNet` NuGet package ships a self-c
    app.MapStaticAssets();
    ```
 
-3. Include the stylesheet, add a container with an explicit height, and load the editor module through the loader:
+3. Include the stylesheet, add a container with an explicit height, and import the editor module:
    ```html
    <link rel="stylesheet" href="@CgScriptMonacoAssets.StylesheetPath">
    <div id="cgscript-editor" style="height: 360px"></div>
 
    <script type="module">
-     import { loadMonaco } from '@CgScriptMonacoAssets.LoaderPath';
-     const { create } = await loadMonaco();
+     import { create } from '@CgScriptMonacoAssets.EditorPath';
 
      const editor = create('#cgscript-editor', {
        language: 'cgscript',
@@ -715,11 +714,19 @@ The `Catglobe.CgScript.EditorSupport.Monaco.AspNet` NuGet package ships a self-c
    </script>
    ```
 
-   `loadMonaco(locale)` imports the editor bundle with the requested interface locale. It defaults to `document.documentElement.lang`. The bundle contains English, Danish (`da`), and Vietnamese (`vi`) messages; missing messages and other locales fall back to English. The interface locale does not change syntax highlighting or language server diagnostics.
+   The bundled stylesheet contains Monaco's editor styles; add any host-specific container or fullscreen styles in your application.
+
+   The interface locale defaults to `document.documentElement.lang`. To override it, import the editor module with a `locale` query parameter, for example in Razor:
+   ```js
+   const { create } = await import('@(CgScriptMonacoAssets.BasePath)monaco-editor.js?locale=da');
+   ```
+   The bundle contains English, Danish (`da`), and Vietnamese (`vi`) messages; missing messages and other locales fall back to English. The interface locale does not change syntax highlighting or language server diagnostics.
 
 ## CgScript and QSL editors
 
 Pass `language: 'cgscript'` with an LSP URL such as `/lsp/cgscript`, or `language: 'qsl'` with `/lsp/qsl`. The editor opens a WebSocket connection to the URL, converting `http:` to `ws:` and `https:` to `wss:`, and reconnects automatically if the connection drops. Local editing and syntax highlighting remain available when `lspUrl` is omitted or the connection is unavailable.
+
+Monaco does not ship an LSP client; it exposes language provider APIs. This bundle connects to the CgScript language server over WebSocket and maps its responses to those providers. Monaco's Monarch tokenizer supplies base syntax highlighting while the language server connects or is unavailable, and server semantic tokens are layered on top once available.
 
 The language server provides completions, hover documentation, signature help, diagnostics, semantic highlighting, navigation, rename, formatting, document symbols, folding ranges, selection ranges, and code actions where supported.
 
@@ -754,7 +761,7 @@ npm ci
 npm run build
 ```
 
-The build generates `monaco-loader.js`, `monaco-editor.js`, `monaco-editor.css`, the editor and language workers, and `ThirdPartyNotices.txt` in `wwwroot/`. All files must be served from the same directory so the loader and workers can resolve their relative URLs. `CgScriptMonacoAssets` exposes `BasePath`, `LoaderPath`, `StylesheetPath`, and `EditorPath` under `/_content/Catglobe.CgScript.EditorSupport.Monaco.AspNet/`.
+The build generates `monaco-editor.js`, `monaco-editor.css`, the editor and language workers, and `ThirdPartyNotices.txt` in `wwwroot/`. All files must be served from the same directory so the editor module and workers can resolve their relative URLs. `CgScriptMonacoAssets` exposes `BasePath`, `StylesheetPath`, and `EditorPath` under `/_content/Catglobe.CgScript.EditorSupport.Monaco.AspNet/`.
 
 ## LSP server
 

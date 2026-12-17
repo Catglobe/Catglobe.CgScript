@@ -47,7 +47,7 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <_NpmBundleOutputs>$(MSBuildThisFileDirectory)wwwroot/monaco-editor.js;$(MSBuildThisFileDirectory)wwwroot/monaco-loader.js;$(MSBuildThisFileDirectory)wwwroot/monaco-editor.css;$(MSBuildThisFileDirectory)wwwroot/monaco-worker.js;$(MSBuildThisFileDirectory)wwwroot/typescript-worker.js;$(MSBuildThisFileDirectory)wwwroot/css-worker.js;$(MSBuildThisFileDirectory)wwwroot/html-worker.js;$(MSBuildThisFileDirectory)wwwroot/ThirdPartyNotices.txt</_NpmBundleOutputs>
+    <_NpmBundleOutputs>$(MSBuildThisFileDirectory)wwwroot/monaco-editor.js;$(MSBuildThisFileDirectory)wwwroot/monaco-editor.css;$(MSBuildThisFileDirectory)wwwroot/monaco-worker.js;$(MSBuildThisFileDirectory)wwwroot/typescript-worker.js;$(MSBuildThisFileDirectory)wwwroot/css-worker.js;$(MSBuildThisFileDirectory)wwwroot/html-worker.js;$(MSBuildThisFileDirectory)wwwroot/ThirdPartyNotices.txt</_NpmBundleOutputs>
   </PropertyGroup>
 
   <Target Name="BuildNpmBundle" Inputs="@(_NpmSources)" Outputs="$(_NpmBundleOutputs)" DependsOnTargets="NpmInstall">

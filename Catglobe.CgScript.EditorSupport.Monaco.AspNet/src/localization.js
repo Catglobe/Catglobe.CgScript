@@ -1754,7 +1754,9 @@ const messages = {
   "{1} to {0}": { da: "{1} til {0}", vi: "{1} đến {0}" }
 };
 
-const locale = new URL(import.meta.url).searchParams.get("locale");
+const requestedLocale = new URL(import.meta.url).searchParams.get("locale")
+  ?? (typeof document !== "undefined" ? document.documentElement.lang : "");
+const locale = requestedLocale.trim().toLowerCase().split(/[-_]/, 1)[0];
 
 export function translate(message) {
   if (!Object.hasOwn(messages, message)) return message;

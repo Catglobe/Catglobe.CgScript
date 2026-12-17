@@ -1,10 +1,11 @@
 import { build } from 'esbuild';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const output = fileURLToPath(new URL('wwwroot/', import.meta.url));
+await rm(output, { recursive: true, force: true });
 const options = {
   absWorkingDir: root,
   bundle: true,
@@ -50,7 +51,7 @@ const localization = {
 
 await build({
   ...options,
-  entryPoints: { 'monaco-editor': 'src/index.js', 'monaco-loader': 'src/loader.js' },
+  entryPoints: { 'monaco-editor': 'src/index.js' },
   outdir: output,
   plugins: [localization],
   format: 'esm',

@@ -5,7 +5,6 @@ import 'monaco-editor/esm/vs/basic-languages/html/html.contribution.js';
 import 'monaco-editor/esm/vs/language/typescript/monaco.contribution.js';
 import 'monaco-editor/esm/vs/language/css/monaco.contribution.js';
 import 'monaco-editor/esm/vs/language/html/monaco.contribution.js';
-import './host.css';
 import { javascriptDefaults } from 'monaco-editor/esm/vs/language/typescript/monaco.contribution.js';
 import { scriptDeclarationsSuffix } from './script-declarations.js';
 import { translate } from './localization.js';
