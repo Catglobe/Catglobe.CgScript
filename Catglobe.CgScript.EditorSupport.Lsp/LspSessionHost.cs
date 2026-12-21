@@ -1,6 +1,7 @@
 using Catglobe.CgScript.EditorSupport.Lsp.Handlers;
 using Catglobe.CgScript.EditorSupport.Parsing;
 using Microsoft.VisualStudio.LanguageServer.Protocol;
+using Newtonsoft.Json.Serialization;
 using StreamJsonRpc;
 using System.IO.Pipelines;
 using System.Net.WebSockets;
@@ -19,7 +20,7 @@ public static class LspSessionHost
       CgScriptLanguageTarget  target,
       CancellationToken       cancellationToken = default)
    {
-      var handler = new WebSocketMessageHandler(webSocket, new JsonMessageFormatter());
+      var handler = new WebSocketMessageHandler(webSocket, CreateFormatter());
       using var rpc = new JsonRpc(handler);
 
       rpc.TraceSource.Switch.Level = System.Diagnostics.SourceLevels.Warning;
@@ -41,7 +42,7 @@ public static class LspSessionHost
       CgScriptLanguageTarget  target,
       CancellationToken       cancellationToken = default)
    {
-      var handler = new HeaderDelimitedMessageHandler(pipe.Output.AsStream(), pipe.Input.AsStream(), new JsonMessageFormatter());
+      var handler = new HeaderDelimitedMessageHandler(pipe.Output.AsStream(), pipe.Input.AsStream(), CreateFormatter());
       using var rpc = new JsonRpc(handler);
 
       rpc.TraceSource.Switch.Level = System.Diagnostics.SourceLevels.Information;
@@ -68,7 +69,7 @@ public static class LspSessionHost
       QslLanguageTarget    target,
       CancellationToken    cancellationToken = default)
    {
-      var handler = new WebSocketMessageHandler(webSocket, new JsonMessageFormatter());
+      var handler = new WebSocketMessageHandler(webSocket, CreateFormatter());
       using var rpc = new JsonRpc(handler);
       rpc.TraceSource.Switch.Level = System.Diagnostics.SourceLevels.Warning;
       rpc.TraceSource.Listeners.Clear();
@@ -85,7 +86,7 @@ public static class LspSessionHost
       QslLanguageTarget    target,
       CancellationToken    cancellationToken = default)
    {
-      var handler = new HeaderDelimitedMessageHandler(pipe.Output.AsStream(), pipe.Input.AsStream(), new JsonMessageFormatter());
+      var handler = new HeaderDelimitedMessageHandler(pipe.Output.AsStream(), pipe.Input.AsStream(), CreateFormatter());
       using var rpc = new JsonRpc(handler);
       rpc.TraceSource.Switch.Level = System.Diagnostics.SourceLevels.Information;
       rpc.TraceSource.Listeners.Clear();
@@ -100,6 +101,18 @@ public static class LspSessionHost
       rpc.StartListening();
       using var reg = cancellationToken.Register(() => rpc.Dispose());
       await rpc.Completion;
+   }
+
+   private static JsonMessageFormatter CreateFormatter()
+   {
+      var formatter = new JsonMessageFormatter();
+      // Some protocol types (e.g. SemanticTokensLegend) lack Json.NET member names.
+      // Use LSP casing for those members while preserving explicit names and dictionary keys.
+      formatter.JsonSerializer.ContractResolver = new DefaultContractResolver
+      {
+         NamingStrategy = new CamelCaseNamingStrategy(),
+      };
+      return formatter;
    }
 
    private static void RegisterQslHandlers(JsonRpc rpc, QslLanguageTarget t)
