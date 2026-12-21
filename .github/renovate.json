@@ -7,7 +7,9 @@
   ],
   "branchConcurrentLimit": 3,
   "platformAutomerge": false,
-  "automergeSchedule": [ "* 2-4 * * 1" ],
+  "automergeSchedule": [
+    "* 2-4 * * 1"
+  ],
   "minimumReleaseAge": "3 days",
   "internalChecksFilter": "strict",
   "suppressNotifications": [
@@ -81,17 +83,25 @@
     },
     {
       "description": "Automerge approved frontend development tooling",
-      "matchManagers": [ "npm" ],
-      "matchDepTypes": [ "devDependencies" ],
-      "matchUpdateTypes": [ "patch", "minor" ],
+      "matchManagers": [
+        "npm"
+      ],
+      "matchDepTypes": [
+        "devDependencies"
+      ],
+      "matchUpdateTypes": [
+        "patch",
+        "minor"
+      ],
       "groupName": "frontend dev tooling",
-      "automerge": true,
-      "automergeType": "branch",
-      "labels": [ "automerge" ]
+      "automerge": false,
+      "labels": []
     },
     {
       "description": "Automerge approved .NET test tooling",
-      "matchManagers": [ "nuget" ],
+      "matchManagers": [
+        "nuget"
+      ],
       "matchPackageNames": [
         "coverlet.msbuild",
         "microsoft.net.test.sdk",
@@ -100,29 +110,41 @@
         "xunit",
         "xunit.runner.visualstudio"
       ],
-      "matchUpdateTypes": [ "patch", "minor" ],
+      "matchUpdateTypes": [
+        "patch",
+        "minor"
+      ],
       "groupName": ".NET test tooling",
       "automerge": true,
       "automergeType": "branch",
-      "labels": [ "automerge" ]
+      "labels": [
+        "automerge"
+      ]
     },
     {
       "description": "Automerge patch-level NuGet runtime updates",
-      "matchManagers": [ "nuget" ],
-      "matchUpdateTypes": [ "patch" ],
+      "matchManagers": [
+        "nuget"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
       "groupName": ".NET patch dependencies",
-      "automerge": true,
-      "automergeType": "branch",
-      "labels": [ "automerge" ]
+      "automerge": false,
+      "labels": []
     },
     {
       "description": "Automerge approved dotnet monorepo updates",
-      "matchPackageNames": [ "dotnet" ],
-      "matchUpdateTypes": [ "patch", "minor" ],
+      "matchPackageNames": [
+        "dotnet"
+      ],
+      "matchUpdateTypes": [
+        "patch",
+        "minor"
+      ],
       "groupName": "dotnet monorepo",
-      "automerge": true,
-      "automergeType": "branch",
-      "labels": [ "automerge" ]
+      "automerge": false,
+      "labels": []
     },
     {
       "description": "Do not update dependencies with known compatibility or licensing blockers",
@@ -142,7 +164,9 @@
     },
     {
       "description": "Group all GitHub Actions updates into one PR",
-      "matchManagers": [ "github-actions" ],
+      "matchManagers": [
+        "github-actions"
+      ],
       "groupName": "GitHub Actions",
       "groupSlug": "github-actions",
       "separateMajorMinor": false,
