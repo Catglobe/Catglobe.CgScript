@@ -84,7 +84,18 @@ Rule ID | Category | Severity | Notes
 CGS026 | CgScript | Warning  | Use of obsolete symbol
 CGS000 | CgScript | Error    | Internal LSP error
 
+## Release 2.30.0
+
+### New Rules
+
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
-CGS027 | CgScript | Error  | Unknown where-expression function
-CGS028 | CgScript | Error  | Invalid script file name (expected name[@<userId>[.pii][.public]].cgs)
+CGS027 | CgScript | Error    | Unknown where-expression function
+
+## Release 2.33.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|-------
+CGS028 | CgScript | Error    | Invalid script file name (expected name[@<userId>[.pii][.public]].cgs)
